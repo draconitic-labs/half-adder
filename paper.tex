@@ -1,0 +1,235 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in,top=.94in,bottom=.95in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,fancyhdr,tikz}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163A52}
+\definecolor{ocean}{HTML}{09685F}
+\definecolor{tint}{HTML}{EBF6F4}
+\hypersetup{colorlinks=true,linkcolor=ocean,citecolor=ocean,urlcolor=ocean,
+ pdftitle={Thirteen gates for the reversible half-adder},pdfauthor={Draconitic Labs}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}DRACONITIC LABS}
+\fancyhead[R]{\small\sffamily\color{ink}Reversible half-adder}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt}\setlength{\belowdisplayskip}{6pt plus 1pt}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\sect}[1]{\par\vspace{6pt}{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\tagline}[1]{{\sffamily\bfseries\color{ocean}#1}}
+\newcommand{\gate}[3]{\node[draw=ink,fill=white,rounded corners=1pt,minimum width=.60cm,minimum height=.60cm,inner sep=2pt] at (#1,#2) {$#3$};}
+\newcommand{\cx}[3]{\draw[ink,thick] (#1,#2)--(#1,#3);
+ \fill[ink] (#1,#2) circle(2.3pt);
+ \draw[ink,fill=white] (#1,#3) circle(.16);
+ \draw[ink] (#1-.16,#3)--(#1+.16,#3) (#1,#3-.16)--(#1,#3+.16);}
+\newcommand{\repo}{https://github.com/draconitic-labs/half-adder}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\color{ocean}QUANTUM CIRCUITS\hfill 30 DECEMBER 2026}
+
+{\fontsize{22}{25}\selectfont\sffamily\bfseries\color{ink}Thirteen gates for the reversible half-adder\par}
+{\sffamily Draconitic Labs}\vspace{6pt}
+
+\tagline{Theorem.} On three wires, the minimum total number of arbitrary one-qubit
+unitaries and controlled-NOTs implementing
+\[
+ P\ket{c,b,a}=\ket{c\oplus ab,\ b\oplus a,\ a}
+\]
+is \textbf{13}. This holds even if an overall phase is allowed. There are no ancillary
+wires, intermediate measurements or free wire permutations.
+
+This answers Klappenecker's Challenge Problem 2 \cite{challenge}. Shende and Markov
+\cite[Corollary 23]{sm} proved that this map, also called the Peres gate, needs at least
+five controlled-NOTs. We show by an integer computation that six one-qubit gates never
+suffice, regardless of the number of controlled-NOTs. With exactly five controlled-NOTs,
+seven one-qubit gates still do not suffice. The computation tracks which real and imaginary
+parts can be nonzero in two copies of a circuit. It covers continuous choices of unitaries.
+
+\sect{1\quad A circuit attaining the bound}
+Write $\omega=e^{i\pi/4}$, $T=\operatorname{diag}(1,\omega)$ and let $H$ be the Hadamard.
+Read left to right. The box $HT$ is a single one-qubit gate, applying $T$ first.
+\begin{center}
+\begin{tikzpicture}[x=.99cm,y=.93cm,ink,every node/.style={font=\small}]
+\foreach \y/\wire in {2/c,1/b,0/a}{
+ \node[left] at (0,\y) {$\wire$};\draw[ink] (0,\y)--(12.25,\y);}
+\gate{.6}{2}{H}
+\cx{1.55}{1}{2}\gate{2.45}{2}{T^\dagger}
+\cx{3.35}{0}{2}\gate{4.25}{2}{T}
+\cx{5.15}{1}{2}\gate{6.05}{2}{T^\dagger}
+\cx{6.95}{0}{2}\gate{8.05}{2}{HT}
+\gate{8.05}{0}{T}\gate{8.05}{1}{T}
+\cx{9.55}{0}{1}\gate{10.75}{1}{T^\dagger}
+\node[right] at (12.25,2) {$c\oplus ab$};
+\node[right] at (12.25,1) {$b\oplus a$};
+\node[right] at (12.25,0) {$a$};
+\end{tikzpicture}
+\end{center}
+This is the usual Toffoli circuit with its last controlled-NOT removed
+\cite[Fig.~1 and Corollary 23]{sm}, combining adjacent one-qubit gates.
+On a branch where the top bit after the first $H$ is $d$, the first four controlled-NOTs
+restore $d$. The phase exponent, including the gates on $a,b$, is
+\[
+ a+b+d-(a\oplus b)-(a\oplus d)-(b\oplus d)+(a\oplus b\oplus d)=4abd .
+\]
+This identity follows by expanding $u\oplus v=u+v-2uv$ on bits. The phase is
+$(-1)^{abd}$. Thus the operation on the top wire is $HZ^{ab}H=X^{ab}$.
+The remaining controlled-NOT adds $a$ to $b$. This verifies the full map, including
+inputs with $c=1$, using five controlled-NOTs and eight one-qubit gates.
+
+\newpage
+\sect{2\quad Why two copies expose a missing phase}
+Represent the states by the eight points of $\F^3$, numbering a point by $a+2b+4c$.
+Every controlled-NOT is an even permutation because it swaps two disjoint pairs of
+points. The Toffoli part interchanges just $3$ and $7$. Consequently $P$ is odd.
+
+Multiply each one-qubit gate by a phase to give it determinant one. A gate of determinant
+one still has determinant one on three wires, where it acts on four disjoint pairs of
+states. If the normalized circuit $U$ realizes $P$ up to phase, then
+\[
+ U=\lambda P,\qquad 1=\det U=-\lambda^8 .
+\]
+In particular $\lambda^2$ has nonzero real and imaginary parts. In the doubled
+circuit $U\otimes U=\lambda^2(P\otimes P)$, \emph{every nonzero entry in a real
+basis must have both parts nonzero}. We will work in a basis in which the elementary
+gates have many restrictions on these parts.
+
+\tagline{The real Bell basis.} For $x,z\in\F^3$ put
+\[
+ B_{x,z}=\sum_{u\in\F^3}(-1)^{z\cdot u}\ket{u,u+x}.
+\]
+These vectors are orthogonal of squared length eight, by character orthogonality.
+Pairing corresponding wires of the two copies factors each vector into one local
+Bell vector per wire. A linear permutation $L$ applied to both copies sends $(x,z)$
+to $(Lx,L^{-T}z)$, without a sign.
+
+On one pair of wires the labels $00,10,01,11$ correspond, by vectorizing a matrix
+with column index the first bit and row index the second, to
+\[
+ I,\quad X=\begin{pmatrix}0&1\\1&0\end{pmatrix},\quad
+ Z=\begin{pmatrix}1&0\\0&-1\end{pmatrix},\quad
+ J=XZ=\begin{pmatrix}0&-1\\1&0\end{pmatrix}.
+\]
+Doubling a normalized gate $S=\left(\begin{smallmatrix}\alpha&\beta\\
+-\bar\beta&\bar\alpha\end{smallmatrix}\right)$ acts by $M\mapsto SMS^T$.
+It fixes $J$ and preserves the symmetric matrices. Every element of the real span
+of $I,iX,iZ$ has the form $\left(\begin{smallmatrix}p&it\\it&\bar p
+\end{smallmatrix}\right)$ with $t$ real. Direct multiplication shows this form is
+preserved. Thus the allowed entries, with \emph{inputs in the rows}, are
+\[
+\begin{array}{c|cccc}
+ & I & X & Z & J\\ \hline
+ I&\mathbb R&i\mathbb R&i\mathbb R&0\\
+ X&i\mathbb R&\mathbb R&\mathbb R&0\\
+ Z&i\mathbb R&\mathbb R&\mathbb R&0\\
+ J&0&0&0&1
+\end{array}
+\]
+The two other local labels stay fixed during this gate. The table contains every
+allowed value, including the possibility that an entry in a real or imaginary
+position vanishes.
+
+\newpage
+\sect{3\quad A necessary test with integer entries}
+Start from one input label $p=(x,z)$ with a real amplitude. Keep two sets of possible
+output labels, initially $R=\{p\}$ and $I'=\varnothing$. For each gate, let $E(S)$
+and $O(S)$ be the unions of labels reachable from $S$ by a permitted real or imaginary
+transition, respectively. Update simultaneously by
+\[
+ R_{\rm new}=E(R)\cup O(I'),\qquad I'_{\rm new}=O(R)\cup E(I').
+\]
+For a controlled-NOT use just its real permutation. With control $r$ and target $s$, update $x_s$ to $x_s+x_r$ and $z_r$ to $z_r+z_s$. Complex multiplication and
+induction on the gates show that the two sets contain the supports of the real and
+imaginary parts. Cancellation can only remove an actual contribution.
+
+For a desired permutation $Q$, eight times the matrix entry of $Q\otimes Q$ from
+$(x,z)$ to $(y,w)$ is
+\[
+ N_Q(x,z;y,w)=
+ \sum_{\substack{u\in\F^3\\ Q(u+x)+Q(u)=y}}
+ (-1)^{z\cdot u+w\cdot Q(u)} .
+\]
+This follows by taking the inner product with $B_{y,w}$. For $Q$ odd, a necessary
+condition from Section 2 is
+\[
+ N_Q(x,z;y,w)\ne0\ \Longrightarrow\ (y,w)\in R\cap I'
+ \quad\text{for the starting label }(x,z). \tag{1}
+\]
+We require (1) for all input labels. Every input has at least one required output
+because $Q\otimes Q$ is invertible.
+
+\sect{4\quad Six one-qubit gates and arbitrarily many controlled-NOTs}
+Pad with identity gates to exactly six one-qubit sites. Move all controlled-NOTs to the
+output end by conjugating the one-qubit gates. More precisely, if the accumulated
+linear map just before a site on wire $j$ is $A$, its replacement is $A^{-1}S_j A$.
+Substituting this in order leaves a final linear map on the left of the product.
+
+Write $v=A^{-1}e_j$ and $w=A^Te_j$, so $w\cdot v=1$. The local input bits of a
+doubled conjugated site are $(x\cdot w,z\cdot v)$. If they change from $(a,b)$ to
+$(c,d)$ in the table, the global label changes to
+\[
+ (x+(a+c)v,\ z+(b+d)w).
+\]
+Only $v,w$ matter, by the linear permutation rule in Section 2. There are $7\cdot4=28$
+possibilities. Conjugate the entire circuit by a linear permutation to arrange
+$v=w=e_1$ at the first site. For example, take a basis consisting of $v$ followed
+by a basis of $\ker w$. This normalization preserves the set of possible site pairs
+at each subsequent position.
+
+\newpage
+\sect{5\quad Exhausting the two finite cases}
+After the final linear map is removed, the target in Section 4 is a linear map
+times a transposition of two nonzero points. Linear conjugation preserves that
+description. Every invertible binary linear map in three dimensions is even, as
+binary row additions generate the group and each is a controlled-NOT. Thus the
+enlarged target family still consists of odd permutations.
+
+The checker \href{\repo/blob/main/verify.cpp}{\texttt{verify.cpp}} takes all
+$7\cdot6\cdot4=168$ ordered bases and all 21 transpositions of two nonzero
+points, giving 3,528 targets. For each of $28^5$ words it asks if \emph{any one}
+target satisfies (1) for every input. It first checks the necessary transition
+from $(0,0)$ to itself, common to all permutations. An empty intersection for
+any input also rules out the word. Testing inputs in a different order changes
+only the time taken. No word survives.
+
+\tagline{Exactly five controlled-NOTs.} Keep the original three wires and the
+single target $P$, without the change of basis from Section 4. Each of the five
+ordered control-target pairs has six choices. Put a slot initially on each wire
+and one on each of the two wires immediately after each controlled-NOT. A
+one-qubit gate commutes with every operation on disjoint wires, so it slides to
+the previous slot on its wire. Combine all gates at the same slot into one.
+Any circuit with at most seven occupied slots can be padded with identities
+to exactly seven. This gives $6^5\binom{13}{7}$ tests. Again none survives.
+
+\begin{center}
+\begin{tabular}{@{}lrr@{}}
+\toprule
+Case & Words & Passing (1)\\
+\midrule
+Six sites after linear conjugation & 17,210,368 & 0\\
+Five controlled-NOTs and seven slots & 13,343,616 & 0\\
+\bottomrule
+\end{tabular}
+\end{center}
+The program uses only integer arithmetic. It also checks that the circuit in Section 1
+passes the necessary test. The proof of the upper bound is the exact phase identity,
+independent of the search.
+
+\tagline{Conclusion.} A circuit of size at most twelve would use at least five
+controlled-NOTs by \cite[Corollary 23]{sm}. With five it would have at most seven
+one-qubit gates. With six or more it would have at most six. Both possibilities
+are excluded, so the circuit in Section 1 is optimal. \hfill$\square$
+
+\begingroup\small
+\renewcommand{\refname}{\sffamily\color{ink}References}
+\begin{thebibliography}{2}
+\bibitem{challenge} A.~Klappenecker.
+\href{https://people.engr.tamu.edu/andreas-klappenecker/689/cp2.pdf}{Challenge Problem 2}.
+CPSC 489/689, Texas A\&M University.
+\bibitem{sm} V.~V. Shende and I.~L. Markov.
+\href{https://arxiv.org/abs/0803.2316}{On the CNOT-cost of TOFFOLI gates}.
+arXiv:0803.2316, 2008.
+\end{thebibliography}
+\endgroup
+\end{document}
