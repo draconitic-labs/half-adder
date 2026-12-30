@@ -12,7 +12,18 @@ The gate library consists of arbitrary one-qubit unitaries and controlled-NOTs, 
 
 This is [Andreas Klappenecker’s Challenge Problem 2](https://people.engr.tamu.edu/andreas-klappenecker/689/cp2.pdf). [Shende and Markov, Corollary 23](https://arxiv.org/abs/0803.2316) prove that the controlled-NOT count is at least five. Their construction gives the upper bound after combining adjacent gates on the carry wire.
 
-The related [Toffoli calculation](Toffoli.md) gives a minimum total cost of **14**. Removing the two end gates turns the last 172 cases into small systems of linear equations.
+## Seven one-qubit gates for Toffoli
+
+The minimum number of one-qubit gates for Toffoli is **7**, even if NOTs and CNOTs are free. No circuit minimizes both the one-qubit and CNOT counts simultaneously. This answers the two questions in [Shende and Markov, Section 7](https://arxiv.org/abs/0803.2316) in the three-wire model.
+
+| Map | Fewest CNOTs | Fewest one-qubit gates | Minimum total |
+| --- | --- | --- | --- |
+| Reversible half-adder | 5 CNOTs and 8 singles | 6 CNOTs and 7 singles | 13 |
+| Toffoli | 6 CNOTs and 8 singles | 7 CNOTs and 7 singles | 14 |
+
+[New circuits and direct proof](seven.pdf) · [Source](seven.tex) · [Lean verification](HalfAdder/Seven.lean) · [Toffoli lower bound](Toffoli.md)
+
+The two circuits with seven singles are related by inversion, exchanging the control names and deleting the last CNOT. Each single-qubit gate is a phase or a product of a phase and a Hadamard.
 
 ## How the lower bound works
 
@@ -46,7 +57,7 @@ Five CNOTs and seven single-qubit gates: 13343616 words, 0 survivors
 
 The checker builds the Bell transitions and the required target supports from scratch. It uses no floating-point operations or external input files. The phase identity in Section 1 of the proof verifies the 13-gate construction independently.
 
-To typeset the proof, run `pdflatex paper.tex` twice with the Latin Modern fonts and TikZ installed.
+To typeset the proof, run `pdflatex paper.tex` and `pdflatex seven.tex` twice each with the Latin Modern fonts and TikZ installed.
 
 The [Toffoli proof](Toffoli.md) uses the six-site exclusion above, followed by one more calculation.
 
@@ -55,13 +66,14 @@ c++ -std=c++20 -O3 -Wall -Wextra -pedantic toffoli.cpp -o toffoli
 ./toffoli
 ```
 
-It checks the 14-gate construction and enumerates 300,231,360 words. Only 172 pass the support test. All 172 fail the linear equations.
+It checks the 14-gate construction and the two seven-site circuits, then enumerates 300,231,360 words. Only 172 pass the support test. All 172 fail the linear equations for each of the eight possible final bit translations.
 
 ## Lean verification
 
-[The Lean modules](HalfAdder.lean) check three parts of the argument.
+[The Lean modules](HalfAdder.lean) check four parts of the argument.
 
 - [Circuit.lean](HalfAdder/Circuit.lean) verifies the phase identity and the action on the carry wire for all eight basis inputs.
+- [Seven.lean](HalfAdder/Seven.lean) checks both seven-site circuits on arbitrary complex amplitudes, with the six Hadamard normalization factors combined into one division by eight.
 - [Local.lean](HalfAdder/Local.lean) verifies the SU(2) row formula and the real and imaginary transitions on a pair of wires.
 - [Support.lean](HalfAdder/Support.lean) proves the propagation rule and the need for both tags given the global phase constraint.
 

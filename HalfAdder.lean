@@ -1,5 +1,5 @@
 module
-public import HalfAdder.Circuit
+public import HalfAdder.Seven
 public import HalfAdder.Local
 public import HalfAdder.Support
 

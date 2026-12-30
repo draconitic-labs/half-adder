@@ -2,7 +2,7 @@
 
 On three wires with arbitrary single-qubit gates and controlled-NOTs, the Toffoli permutation has minimum **total cost 14**, allowing an overall phase. The calculation uses both the Bell support test from the [half-adder proof](paper.pdf) and a set of linear equations obtained by removing the first and last single-qubit gates.
 
-This concerns total cost. The minimum number of one-qubit gates when controlled-NOTs are free is a separate question.
+[The seven-site construction](seven.pdf) gives the minimum number of one-qubit gates when controlled-NOTs are free. The exclusion here also proves that circuit cannot attain the minimum CNOT count at the same time.
 
 ## Reducing the search to one case
 
@@ -60,6 +60,12 @@ There may be several choices of end sites. Two sites with frames $(v,w),(v',w')$
 
 For all 172 candidates the rank obstruction excludes both signs. This completes the lower bound by finite computation.
 
+## Free NOTs
+
+An arbitrary number of NOTs can be moved to the end. Commuting a translation past a linear map updates the translation vector. Past a one-qubit gate we can conjugate that gate by $X$ on the affected wire. Thus after collecting the CNOTs we can allow a translation of any target output.
+
+A nonidentity translation on three wires is four disjoint swaps. The target stays odd. Conjugation by a translation $r$ multiplies each real Pauli $X^x Z^z$ by $(-1)^{r\cdot z}$. In particular the supports in both checkers are unchanged. For each of the 172 words that pass the support test, the second checker now runs the linear test at all eight possible output translations. All fail.
+
 ## Reproduction
 
 Run both checkers, including the unrestricted six-site test.
@@ -71,7 +77,7 @@ c++ -O3 -std=c++20 toffoli.cpp -o toffoli
 ./toffoli
 ~~~
 
-The [second checker](toffoli.cpp) tests the fourteen-gate construction as a positive control. Its final line is
+The [second checker](toffoli.cpp) tests the fourteen-gate construction and the [two seven-site circuits](seven.pdf) as positive controls. Its final line is
 
 ~~~text
 Six CNOTs, seven sites: 300231360 words, 172 support candidates, 0 survivors

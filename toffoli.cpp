@@ -1,6 +1,7 @@
 // Exclude six controlled-NOTs and seven one-qubit sites for the Toffoli gate.
 // This uses the six-site exclusion from verify.cpp for any controlled-NOT count.
 #include "bell.hpp"
+#include <algorithm>
 
 using Line = std::array<int,9>;
 constexpr int prime = 65521;
@@ -160,6 +161,16 @@ int main() {
     if (!compatible(upper,required(toffoli)) || eliminated(upper,numerators(toffoli)))
         return 2;
     std::puts("The 14-gate Toffoli circuit passes both necessary tests.");
+    // The two circuits in seven.pdf have opposite site orders.
+    Word seven{site[4][4],site[1][3],site[5][6],site[7][7],
+               site[6][5],site[1][1],site[2][2]};
+    Perm reduced{0,2,1,7,4,6,5,3};
+    for (int i = 0; i < 2; ++i) {
+        if (!compatible(seven,required(reduced)) || eliminated(seven,numerators(reduced)))
+            return 3;
+        std::reverse(seven.begin(),seven.end());
+    }
+    std::puts("The two seven-site circuits pass both necessary tests.");
     int total = 0, pass = 0;
     std::vector<unsigned> masks;
     for (unsigned x = 0; x < (1u << 15); ++x)
@@ -197,9 +208,16 @@ int main() {
             ++total;
             if (!compatible(w,want)) continue;
             ++pass;
-            if (!eliminated(w,numerators(p))) {
-                std::printf("Unresolved word %d, CNOT code %d\n", total, code);
-                return 1;
+            // Allow free NOTs, collected in a final translation. This
+            // changes signs in the transfer but not the required support.
+            for (int k = 0; k < 8; ++k) {
+                Perm shifted = p;
+                for (int& u : shifted) u ^= k;
+                if (!eliminated(w,numerators(shifted))) {
+                    std::printf("Unresolved word %d, CNOT code %d, offset %d\n",
+                                total, code, k);
+                    return 1;
+                }
             }
         }
         if ((code+1)%5000 == 0) {

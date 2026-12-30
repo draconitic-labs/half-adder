@@ -1,0 +1,154 @@
+\documentclass[12pt,letterpaper]{article}
+\usepackage[margin=1in,top=.94in,bottom=.95in,headheight=15pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,amsmath,amssymb,amsthm,booktabs,fancyhdr,tikz}
+\usepackage{hyperref}
+\definecolor{ink}{HTML}{163A52}
+\definecolor{ocean}{HTML}{09685F}
+\definecolor{tint}{HTML}{EBF6F4}
+\hypersetup{colorlinks=true,linkcolor=ocean,citecolor=ocean,urlcolor=ocean,
+ pdftitle={Seven single-qubit gates for Toffoli},pdfauthor={Draconitic Labs}}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\sffamily\color{ink}DRACONITIC LABS}
+\fancyhead[R]{\small\sffamily\color{ink}Gate counts on three wires}
+\fancyfoot[C]{\small\sffamily\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.35pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{5pt plus 1pt}
+\setlength{\abovedisplayskip}{6pt plus 1pt}\setlength{\belowdisplayskip}{6pt plus 1pt}
+\newcommand{\F}{\mathbb F_2}
+\newcommand{\ket}[1]{\lvert #1\rangle}
+\newcommand{\sect}[1]{\par\vspace{6pt}{\large\sffamily\bfseries\color{ink}#1}\par}
+\newcommand{\tagline}[1]{{\sffamily\bfseries\color{ocean}#1}}
+\newcommand{\gate}[3]{\node[draw=ink,fill=white,rounded corners=1pt,minimum width=.76cm,minimum height=.60cm,inner sep=2pt] at (#1,#2) {$#3$};}
+\newcommand{\cx}[3]{\draw[ink,thick] (#1,#2)--(#1,#3);
+ \fill[ink] (#1,#2) circle(2.3pt);
+ \draw[ink,fill=white] (#1,#3) circle(.16);
+ \draw[ink] (#1-.16,#3)--(#1+.16,#3) (#1,#3-.16)--(#1,#3+.16);}
+\newcommand{\repo}{https://github.com/draconitic-labs/half-adder}
+\newcommand{\wires}{\foreach \y/\var in {2/a,1/b,0/c}{
+ \draw[ink] (0,\y)--(14.45,\y);
+ \node[left] at (0,\y) {$\var$};}}
+\newcommand{\dg}{^\dagger}
+\newcommand{\CX}{\operatorname{CNOT}}
+\begin{document}
+
+{\LARGE\sffamily\bfseries\color{ink}Seven single-qubit gates for Toffoli\par}
+\smallskip
+{\large\sffamily\color{ocean}Two optimal circuits on three wires\par}
+
+\tagline{Result.} With any number of CNOTs, Toffoli needs exactly seven one-qubit gates. This remains true if NOTs are free. Six CNOTs suffice for Toffoli, but every circuit using only six needs at least eight one-qubit gates. These answer the two questions about the inverted cost model in \href{https://arxiv.org/abs/0803.2316}{Shende and Markov, \S7}, without ancillas.
+
+\sect{Toffoli \hfill 7 CNOTs and 7 one-qubit gates}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.98cm]
+ \wires
+ \cx{.55}{1}{2}
+ \gate{1.85}{0}{TH}
+ \gate{1.85}{2}{T\dg}
+ \cx{3.15}{1}{0}
+ \cx{4.45}{0}{2}
+ \gate{5.75}{0}{HT\dg}
+ \cx{7.05}{2}{1}
+ \gate{8.35}{1}{HT}
+ \gate{8.35}{2}{HT\dg}
+ \cx{9.65}{1}{2}
+ \cx{10.95}{0}{1}
+ \cx{12.25}{2}{0}
+ \gate{13.55}{1}{TH}
+ \gate{13.55}{2}{TH}
+\end{tikzpicture}
+\end{center}
+Read left to right. Each box represents one arbitrary single-qubit unitary. Inside a box, multiplication acts right to left. For example, \(TH\) applies \(H\) first. Write \(\omega=e^{i\pi/4}\), \(T=\operatorname{diag}(1,\omega)\) and take the usual Hadamard \(H\). The circuit sends
+\[
+  \ket{a,b,c}\longmapsto \ket{a,b,c\oplus ab}.
+\]
+
+\sect{Reversible half-adder \hfill 6 CNOTs and 7 one-qubit gates}
+\begin{center}
+\begin{tikzpicture}[x=1cm,y=.98cm]
+ \wires
+ \gate{.75}{1}{HT\dg}
+ \gate{.75}{2}{HT\dg}
+ \cx{2.18}{1}{0}
+ \cx{3.61}{0}{2}
+ \cx{5.04}{2}{1}
+ \gate{6.47}{1}{TH}
+ \gate{6.47}{2}{T\dg H}
+ \cx{7.90}{1}{2}
+ \gate{9.33}{0}{TH}
+ \cx{10.76}{0}{1}
+ \cx{12.19}{2}{0}
+ \gate{13.62}{1}{T}
+ \gate{13.62}{0}{HT\dg}
+\end{tikzpicture}
+\end{center}
+Invert the first circuit and exchange the names \(a,b\). Toffoli is its own inverse and is symmetric in the controls. The last gate now adds \(a\) into \(b\). Omitting it gives the map
+\[
+  \ket{a,b,c}\longmapsto \ket{a,b\oplus a,c\oplus ab}.
+\]
+This achieves the minimum total cost of thirteen from the \href{\repo/blob/main/paper.pdf}{half-adder proof}. It exchanges one single-qubit gate for an extra CNOT. Both circuits here are exact, including the phase.
+
+\newpage
+{\LARGE\sffamily\bfseries\color{ink}Why the first circuit works\par}
+
+\sect{Three independent bits label the paths}
+For input \((a,b,c)\) and output \((f,g,h)\), let \(d,e\) be the successive values on wire \(c\) just after its two single-qubit gates. Just after the middle pair of boxes on \(a,b\), call those wires \(x,y\) and put \(s=x\oplus y\). The CNOTs give the following values.
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Point in circuit & First wire & Second wire & Third wire\\
+\midrule
+After the first pair of boxes & \(a\oplus b\)& \(b\)& \(d\)\\
+Before the second box on \(c\)& \(a\oplus d\)& \(b\)& \(d\oplus b\)\\
+Before the middle pair & \(a\oplus d\)& \(a\oplus b\oplus d\)& \(e\)\\
+Before the last pair & \(s\)& \(y\oplus e\)& \(e\oplus s\)\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus \(e=h\oplus s\) and \(x=s\oplus y\). Each triple \(d,s,y\) gives one path. Its amplitude has magnitude \(1/8\) from the six Hadamards.
+
+\sect{Separate the signs from the eighth roots}
+A Hadamard contributes the sign \((-1)^{uv}\) for input \(u\) and output \(v\). Adding the six sign exponents in \(\mathbb F_2\) gives
+\begin{align*}
+ B &= cd+(d+b)e+(a+d)x+(a+b+d)y+sf+(y+e)g\\
+   &= d(c+h)+s(a+b+f+g)+(y+h)(b+g).
+\end{align*}
+The exponent of \(\omega\) from the seven phases uses integer arithmetic. In this expression every XOR in parentheses is a bit.
+\begin{align*}
+ J &= f+g-(a\oplus b)\\
+   &\quad +d-(d\oplus b)+(a\oplus b\oplus d)-(a\oplus d)\\
+   &= f+g-(a\oplus b)-2ab+4abd.
+\end{align*}
+Indeed, the second line vanishes when either control is zero, and equals \(4d-2\) when both are one. Use \(\omega^4=-1\) to move \(4abd\) into the sign.
+
+\sect{Sum the eight paths}
+In \(\tfrac18\sum_{d,s,y}(-1)^B\omega^J\), summing over \(y\) forces \(g=b\), then summing over \(s\) forces \(f=a\). The \(d\)-sum forces \(h=c\oplus ab\). The remaining sign is positive and \(a+b-(a\oplus b)-2ab=0\). The eight equal terms therefore give amplitude one on the required output and zero elsewhere.
+
+\newpage
+{\LARGE\sffamily\bfseries\color{ink}Which counts are optimal?\par}
+\smallskip
+Each row below lists the attainable pairs for which no other circuit uses fewer gates of one kind and at most as many of the other. Counts are in the order \((\text{CNOTs},\text{one-qubit gates})\).
+\begin{center}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Map & Fewest CNOTs & Fewest one-qubit gates & Minimum total\\
+\midrule
+Half-adder & \((5,8)\) & \((6,7)\) & 13\\
+Toffoli & \((6,8)\) & \((7,7)\) & 14\\
+\bottomrule
+\end{tabular}
+\end{center}
+The CNOT minima follow from \href{https://arxiv.org/abs/0803.2316}{Shende and Markov} for CNOT lower bounds and the circuit in the \href{\repo/blob/main/paper.pdf}{half-adder proof}, with one more CNOT for Toffoli. The pairs with seven one-qubit gates are on page one. To obtain the whole table one must exclude six one-qubit gates at any CNOT count, then exclude \((5,7)\) for the half-adder and \((6,7)\) for Toffoli.
+
+\sect{What is checked}
+The \href{\repo/blob/main/verify.cpp}{first integer checker} and the \href{\repo/blob/main/paper.pdf}{proof of the Bell support test} handle the first two exclusions. For the third, the \href{\repo/blob/main/Toffoli.md}{end-site argument} gives small systems of real linear equations. Among the \(300\,231\,360\) placements in the \href{\repo/blob/main/toffoli.cpp}{second integer checker}, 172 pass the support test. All fail the linear equations. The two constructions on page one pass both tests.
+
+\sect{Allowing free inverters}
+Any NOT can be moved forward past a CNOT by updating its binary translation vector. Past a single-qubit gate \(U\) on the affected wire, replace \(U\) by \(XUX\). Thus we only need an arbitrary translation after the last gate. Moving it through a linear permutation preserves this form. Every nonidentity translation on three wires is four disjoint swaps, so the target is still odd.
+
+For a binary translation by \(r\), conjugating a real Pauli \(X^xZ^z\) multiplies it by \((-1)^{r\cdot z}\). This leaves its label and all required supports unchanged. For the linear equations, the second checker explicitly tests all eight translations of each surviving target. Thus allowing NOTs for free gives the same table.
+
+\sect{Reproducing the result}
+The \href{\repo/blob/main/HalfAdder/Seven.lean}{Lean proof} checks both circuits on arbitrary complex input amplitudes. The lower bounds use the linked arguments and separate finite C++ calculations. The \href{\repo}{project page} gives the build commands, the full scope of the Lean checks and all source files.
+
+\end{document}

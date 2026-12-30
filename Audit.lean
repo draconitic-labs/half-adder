@@ -14,3 +14,6 @@ import HalfAdder
 #print axioms HalfAdder.Rule.path
 #print axioms HalfAdder.Rule.phase
 #print axioms HalfAdder.Rule.required
+#print axioms HalfAdder.Seven.action_eq
+#print axioms HalfAdder.Seven.toffoli
+#print axioms HalfAdder.Seven.adder_eq
