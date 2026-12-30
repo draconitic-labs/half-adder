@@ -14,7 +14,7 @@ This is [Andreas Klappenecker’s Challenge Problem 2](https://people.engr.tamu.
 
 ## Seven one-qubit gates for Toffoli
 
-The minimum number of one-qubit gates for Toffoli is **7**, even if NOTs and CNOTs are free. No circuit minimizes both the one-qubit and CNOT counts simultaneously. This answers the two questions in [Shende and Markov, Section 7](https://arxiv.org/abs/0803.2316) in the three-wire model.
+The minimum number of one-qubit gates for Toffoli is **7**, even if NOTs and CNOTs are free. No circuit minimizes both the one-qubit and CNOT counts simultaneously. This answers the two questions in [Shende and Markov, Section 7](https://arxiv.org/abs/0803.2316) in the three-wire model. [Song and Klappenecker](https://arxiv.org/abs/quant-ph/0312225) recorded the conjecture that Toffoli needs at least six CNOTs and eight one-qubit gates. Seven one-qubit gates are enough if seven CNOTs are allowed.
 
 | Map | Fewest CNOTs | Fewest one-qubit gates | Minimum total |
 | --- | --- | --- | --- |
